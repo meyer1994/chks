@@ -1,9 +1,14 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import { integer, sqliteTable } from 'drizzle-orm/sqlite-core'
 
-export const TCounter = sqliteTable('counter', {
-  id: text('id')
+// One row per checkbox that has ever been set. Missing rows are unchecked.
+// id and n hold the same value: the checkbox index.
+export const TChecks = sqliteTable('checks', {
+  id: integer('id')
     .primaryKey(),
-  count: integer('count')
+  n: integer('n')
+    .notNull()
+    .unique(),
+  value: integer('value')
     .notNull()
     .default(0),
 })
