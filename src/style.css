@@ -1,1 +1,12 @@
 @import "tailwindcss";
+
+/* dark mode by default: `dark:` variants follow the `dark` class on <html> */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-neutral-950 text-neutral-100;
+}

@@ -1,17 +1,29 @@
 <script setup lang="ts">
-import { useMousePressed } from '@vueuse/core'
-import { onMounted, onUnmounted, reactive, useTemplateRef } from 'vue'
-import type { AppRouterOutputs } from '../server/trpc'
+import { useElementSize, useMousePressed, useVirtualList } from '@vueuse/core'
+import { computed, onMounted, onUnmounted, ref, shallowRef, triggerRef } from 'vue'
+import { BOX_COUNT } from '../shared/utils/boxes'
 import { trpc } from './trpc'
 
-const cells = reactive<AppRouterOutputs['all']>([])
+const CELL = 24 // px, width and height of each checkbox cell
+
+// One byte per checkbox (0 or 1). Shallow, so Vue doesn't track 100k entries.
+const cells = shallowRef(new Uint8Array(BOX_COUNT))
+
+const setCell = (n: number, state: number) => {
+  if (cells.value[n] === state) return
+  cells.value[n] = state
+  triggerRef(cells)
+}
 
 let subscription: { unsubscribe: () => void } | undefined
 
 onMounted(async () => {
-  cells.push(...await trpc.all.query())
+  const all = await trpc.all.query()
+  const next = new Uint8Array(BOX_COUNT)
+  for (const [n, state] of all) next[n] = state
+  cells.value = next
   subscription = trpc.changes.subscribe(undefined, {
-    onData: ([n, state]) => cells[n] = [n, state],
+    onData: ([n, state]) => setCell(n, state),
     onError: error => console.error(error),
   })
 })
@@ -23,13 +35,25 @@ const toggle = (n: number, e: Event) => {
   trpc.set.mutate([n, checked ? 1 : 0])
 }
 
+// Only the visible rows are rendered. Columns follow the container width.
+const scroller = ref<HTMLElement | null>(null)
+const { width } = useElementSize(scroller)
+const cols = computed(() => Math.max(1, Math.floor(width.value / CELL)))
+const rows = computed(() => Array.from({ length: Math.ceil(BOX_COUNT / cols.value) }, (_, i) => i))
+const { list, containerProps, wrapperProps } = useVirtualList(rows, { itemHeight: CELL, overscan: 10 })
+
+const rowCells = (row: number) => {
+  const start = row * cols.value
+  const end = Math.min(start + cols.value, BOX_COUNT)
+  return Array.from({ length: end - start }, (_, i) => start + i)
+}
+
 // Drag with the mouse pressed to check every checkbox the pointer goes over.
-const grid = useTemplateRef<HTMLElement>('grid')
 let origin: number | null = null // cell where the drag started
 
 const check = (n: number) => {
-  if (!cells[n] || cells[n][1] === 1) return
-  cells[n] = [n, 1] // optimistic, so re-entering the cell doesn't send again
+  if (cells.value[n] === 1) return
+  setCell(n, 1) // optimistic, so re-entering the cell doesn't send again
   trpc.set.mutate([n, 1])
 }
 
@@ -39,7 +63,7 @@ const cellOf = (e: Event) => {
 }
 
 const { pressed } = useMousePressed({
-  target: grid,
+  target: scroller,
   touch: false,
   drag: false,
   onPressed: e => origin = cellOf(e),
@@ -59,17 +83,32 @@ const onMouseOver = (e: MouseEvent) => {
 
 <template>
   <div
-    ref="grid"
-    class="flex select-none flex-wrap gap-1 p-4"
+    :ref="(el) => { scroller = el as HTMLElement; containerProps.ref.value = el as HTMLElement }"
+    class="h-screen select-none overflow-auto p-4"
+    @scroll="containerProps.onScroll"
     @mouseover="onMouseOver"
   >
-    <input
-      v-for="([n, state]) in cells"
-      :key="n"
-      type="checkbox"
-      :data-n="n"
-      :checked="state === 1"
-      @change="toggle(n, $event)"
-    >
+    <div :style="wrapperProps.style">
+      <div
+        v-for="{ data: row } in list"
+        :key="row"
+        class="flex"
+        :style="{ height: `${CELL}px` }"
+      >
+        <label
+          v-for="n in rowCells(row)"
+          :key="n"
+          :data-n="n"
+          class="flex shrink-0 items-center justify-center"
+          :style="{ width: `${CELL}px` }"
+        >
+          <input
+            type="checkbox"
+            :checked="cells[n] === 1"
+            @change="toggle(n, $event)"
+          >
+        </label>
+      </div>
+    </div>
   </div>
 </template>
