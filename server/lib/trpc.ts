@@ -1,15 +1,16 @@
 import { initTRPC } from '@trpc/server'
-import type { H3Event } from 'nitro/h3'
+import type { Env } from './env'
 import { serverDrizzle } from './drizzle'
 
 export type TRPCContext = {
-  event: H3Event
   db: ReturnType<typeof serverDrizzle>
 }
 
-export const createTRPCContext = async (event: H3Event): Promise<TRPCContext> => {
-  const db = serverDrizzle(event)
-  return { event, db }
+// Takes the bindings, not an H3Event, so the HTTP and WebSocket handlers can
+// both build it
+export const createTRPCContext = async (env: Env): Promise<TRPCContext> => {
+  const db = serverDrizzle(env)
+  return { db }
 }
 
 // The ping gives idle SSE streams a pending timer. Without it workerd

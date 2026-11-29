@@ -7,6 +7,9 @@ export default defineConfig({
   // also exports the $DurableObject class from the worker entry
   preset: 'cloudflare_module',
 
+  // WebSocket upgrades are routed to the $DurableObject
+  features: { websocket: true },
+
   exportConditions: ['browser'],
   cloudflare: { deployConfig: true },
 })

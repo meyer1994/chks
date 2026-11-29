@@ -20,7 +20,8 @@ tRPC on Cloudflare Workers with D1 (SQLite) and a Durable Object.
 │   ├── main.ts
 │   └── trpc.ts               # tRPC client
 ├── server/
-│   ├── api/trpc/[trpc].ts    # tRPC endpoint
+│   ├── api/trpc/[trpc].ts    # tRPC over HTTP
+│   ├── api/ws/trpc.ts        # tRPC over WebSocket
 │   ├── db/                   # schema.ts, migrations/
 │   ├── lib/                  # boxes.ts, drizzle.ts, env.ts, trpc.ts
 │   └── trpc/index.ts         # appRouter
@@ -36,7 +37,7 @@ tRPC on Cloudflare Workers with D1 (SQLite) and a Durable Object.
 ```text
 all               query         public  state of every checkbox
 set               mutation      public  input [n, state]
-changes           subscription  public  events of [n, state] (SSE)
+changes           subscription  public  events of [n, state]
 ```
 
 ## Commands
@@ -74,7 +75,18 @@ Procedures live in `server/trpc/index.ts`. Context is built in `server/lib/trpc.
 import { trpc } from './trpc'
 ```
 
-The app is a client-only SPA; there is no SSR.
+The app is a client-only SPA; there is no SSR. The client sends every call
+over one WebSocket (`wsLink` → `/api/ws/trpc`).
+
+## WebSockets
+
+`features.websocket` is on, so Nitro routes every upgrade to the single
+`$DurableObject` instance (crossws, hibernation API). `server/api/ws/trpc.ts`
+adapts crossws peers to tRPC's `getWSConnectionHandler` inside
+`defineWebSocketHandler`. All sockets share that isolate, so the in-memory
+emitter in the router reaches every subscriber; mutations sent over HTTP do
+not. tRPC's keepAlive ping keeps the object from hibernating; a peer lost to
+hibernation gets a 1012 close so the client reconnects.
 
 ## Durable Object
 
