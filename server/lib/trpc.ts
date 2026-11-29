@@ -12,7 +12,11 @@ export const createTRPCContext = async (event: H3Event): Promise<TRPCContext> =>
   return { event, db }
 }
 
-const t = initTRPC.context<TRPCContext>().create()
+// The ping gives idle SSE streams a pending timer. Without it workerd
+// cancels them as "hung".
+const t = initTRPC.context<TRPCContext>().create({
+  sse: { ping: { enabled: true, intervalMs: 2_000 } },
+})
 
 export const createTRPCRouter = t.router
 export const createCallerFactory = t.createCallerFactory
