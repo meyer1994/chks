@@ -2,36 +2,31 @@
 useHead({ title: 'Checkboxes' })
 const { $trpc } = useNuxtApp()
 
-const { data: cells } = await useAsyncData(
-  'cells',
-  () => $trpc.all.query(),
-  { default: () => [] },
-)
-
-const setCell = (n: number, state: number) => {
-  if (!cells.value) return
-  if (!cells.value[n]) return
-  cells.value[n][1] = state
-}
+const start = await $trpc.all.query()
+const cells = reactive(start)
 
 const subscription = $trpc.changes.subscribe(
   undefined,
   {
-    onData: ([n, state]) => setCell(n, state),
+    onData: ([n, state]) => cells[n] = [n, state],
     onError: error => console.error(error),
   },
 )
+
 onUnmounted(() => subscription.unsubscribe())
 </script>
 
 <template>
   <UApp>
-    <div class="grid">
+    <div class="flex flex-wrap gap-1">
       <UCheckbox
         v-for="([n, state]) in cells"
         :key="n"
-        :model-value="Boolean(state)"
-        @update:model-value="setCell(n, $event ? 1 : 0)"
+        :model-value="state === 1"
+        @update:model-value="val => {
+          if (val === 'indeterminate') return
+          $trpc.set.mutate([n, val ? 1 : 0])
+        }"
       />
     </div>
   </UApp>
