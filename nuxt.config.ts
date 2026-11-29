@@ -13,11 +13,10 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  compatibilityDate: '2026-09-20',
+  compatibilityDate: '2026-11-29',
 
   nitro: {
-    // exports the $DurableObject class from the worker entry
-    preset: 'cloudflare_durable',
+    preset: 'cloudflare_module',
 
     cloudflare: {
       deployConfig: true,

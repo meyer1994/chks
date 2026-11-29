@@ -42,6 +42,9 @@
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["$DurableObject"] }
   ],
+  "exports": {
+    "$DurableObject": { "type": "durable-object", "storage": "sqlite"}
+  },
 
   /**
 	 * Static Assets

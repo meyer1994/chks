@@ -5,15 +5,16 @@ const { $trpc } = useNuxtApp()
 const start = await $trpc.all.query()
 const cells = reactive(start)
 
-const subscription = $trpc.changes.subscribe(
-  undefined,
-  {
-    onData: ([n, state]) => cells[n] = [n, state],
-    onError: error => console.error(error),
-  },
-)
-
-onUnmounted(() => subscription.unsubscribe())
+onMounted(() => {
+  const subscription = $trpc.changes.subscribe(
+    undefined,
+    {
+      onData: ([n, state]) => cells[n] = [n, state],
+      onError: error => console.error(error),
+    },
+  )
+  onUnmounted(() => subscription.unsubscribe())
+})
 
 // Drag with the mouse pressed to check every checkbox the pointer goes over.
 const grid = useTemplateRef<HTMLElement>('grid')
