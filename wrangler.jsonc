@@ -6,7 +6,8 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "chks",
   "main": "./.output/server/index.mjs",
-  "compatibility_date": "2026-09-20",
+  "compatibility_date": "2026-11-29",
+  "compatibility_flags": ["nodejs_compat"],
 
   "observability": {
     "enabled": true
@@ -31,7 +32,7 @@
 
   /**
 	 * Durable Objects
-	 * The $DurableObject class is exported by Nitro's cloudflare_durable preset.
+	 * The $DurableObject class is exported by Nitro's cloudflare_module preset.
 	 * https://developers.cloudflare.com/durable-objects/
 	 */
   "durable_objects": {
@@ -39,11 +40,8 @@
       { "name": "$DurableObject", "class_name": "$DurableObject" }
     ]
   },
-  "migrations": [
-    { "tag": "v1", "new_sqlite_classes": ["$DurableObject"] }
-  ],
   "exports": {
-    "$DurableObject": { "type": "durable-object", "storage": "sqlite"}
+    "$DurableObject": { "type": "durable-object", "storage": "sqlite" }
   },
 
   /**

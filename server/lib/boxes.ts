@@ -1,4 +1,4 @@
-import { BOX_COUNT } from '~~/shared/utils/boxes'
+import { BOX_COUNT } from '../../shared/utils/boxes'
 
 export type BoxChange = [n: number, state: number]
 

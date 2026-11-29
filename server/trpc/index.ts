@@ -1,7 +1,7 @@
 import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server'
 import { EventEmitter, on } from 'node:events'
 import z from 'zod'
-import { BOX_COUNT } from '~~/shared/utils/boxes'
+import { BOX_COUNT } from '../../shared/utils/boxes'
 import { getAll, setBox, type BoxChange } from '../lib/boxes'
 import { baseProcedure, createTRPCRouter } from '../lib/trpc'
 

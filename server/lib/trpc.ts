@@ -1,5 +1,5 @@
 import { initTRPC } from '@trpc/server'
-import type { H3Event } from 'h3'
+import type { H3Event } from 'nitro/h3'
 import { serverDrizzle } from './drizzle'
 
 export type TRPCContext = {

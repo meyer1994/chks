@@ -2,7 +2,7 @@
 
 One million checkboxes, shared live between everyone connected.
 
-Nuxt 4 + tRPC on Cloudflare Workers (D1 + Durable Objects).
+Vite + Nitro v3 + Vue + tRPC on Cloudflare Workers (D1 + Durable Objects).
 
 ## Page
 
@@ -23,7 +23,7 @@ changes           subscription  events of [n, state]
 ```bash
 pnpm install
 pnpm db:migrate -- --local
-pnpm dev              # localhost:3000
+pnpm dev
 pnpm lint
 pnpm typecheck
 pnpm build

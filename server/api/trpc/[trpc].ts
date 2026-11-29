@@ -1,12 +1,11 @@
 import { fetchRequestHandler } from '@trpc/server/adapters/fetch'
-import { createTRPCContext } from '~~/server/lib/trpc'
-import { appRouter } from '~~/server/trpc'
+import { defineHandler } from 'nitro'
+import { createTRPCContext } from '../../lib/trpc'
+import { appRouter } from '../../trpc'
 
-export default defineEventHandler(async (event) => {
-  return fetchRequestHandler({
-    router: appRouter,
-    endpoint: '/api/trpc',
-    req: toWebRequest(event),
-    createContext: () => createTRPCContext(event),
-  })
-})
+export default defineHandler(event => fetchRequestHandler({
+  router: appRouter,
+  endpoint: '/api/trpc',
+  req: event.req,
+  createContext: () => createTRPCContext(event),
+}))
