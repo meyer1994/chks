@@ -1,5 +1,16 @@
 {
   "mcpServers": {
+    "playwright": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "--init",
+        "--ipc=host",
+        "mcr.microsoft.com/playwright/mcp"
+      ]
+    },
     "nuxt-ui": {
       "type": "http",
       "url": "https://ui.nuxt.com/mcp"
@@ -23,10 +34,6 @@
     "vueuse": {
       "type": "http",
       "url": "https://gitmcp.io/vueuse/vueuse"
-    },
-    "playwright": {
-      "command": "pnpx",
-      "args": ["@playwright/mcp@latest", "--browser", "firefox"]
     }
   }
 }
