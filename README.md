@@ -1,67 +1,31 @@
-# flower
+# chks
 
-Vue 3 + Nuxt 4 + tRPC app on Cloudflare Workers (D1 + R2).
+One million checkboxes, shared live between everyone connected.
 
-## Pages
+Nuxt 4 + tRPC on Cloudflare Workers (D1 + Durable Objects).
+
+## Page
 
 ```text
-/                 Landing
-/signin           Sign in / sign up
-/profile          Current user session
-/dash             Dashboard layout
-/dash/counter     Counter demo
-/dash/files       File upload / list / delete
+/                 1M checkboxes
 ```
 
-## Endpoints
+## tRPC procedures
 
 ```text
-/api/auth/*       Better Auth handler
-/api/trpc         tRPC endpoint
-```
-
-### tRPC procedures
-
-```text
-ping              query     public
-health            query     public
-counter.get       query     protected
-counter.inc       mutation  protected
-counter.dec       mutation  protected
-files.list        query     protected
-files.create      mutation  protected  (FormData, max 10MB)
-files.delete      mutation  protected
+all               query         state of every checkbox
+set               mutation      [n, state]
+changes           subscription  events of [n, state]
 ```
 
 ## Development
 
 ```bash
 pnpm install
-cp -v .env.example .env
 pnpm db:migrate -- --local
-pnpm dev
-```
-
-## Database
-
-```bash
-# After schema changes
-pnpm db:generate
-
-# Apply migrations
-pnpm db:migrate -- --local
-pnpm db:migrate -- --remote
-```
-
-## Deploy
-
-```bash
+pnpm dev              # localhost:3000
+pnpm lint
+pnpm typecheck
 pnpm build
 pnpm cf:deploy
-```
-
-Regenerate Worker binding types after changing `wrangler.jsonc`:
-
-```bash
-pnpm cf:types
 ```

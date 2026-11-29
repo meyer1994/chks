@@ -4,21 +4,15 @@
  */
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "flower",
+  "name": "chks",
   "main": "./.output/server/index.mjs",
   "compatibility_date": "2026-09-20",
-  
+
   "observability": {
     "enabled": true
   },
 
   "upload_source_maps": true,
-
-  "compatibility_flags": [
-    // needed for better-auth to work on cloudflare workers
-    "global_fetch_strictly_public"
-  ],
-
 
   /**
 	 * Bindings
@@ -29,17 +23,24 @@
   "d1_databases": [
     {
       "binding": "DB",
-      "database_name": "flower",
+      "database_name": "chks",
       "database_id": "ced49fa0-2b3e-406b-95a0-56666f8c918e",
       "migrations_dir": "./server/db/migrations"
     }
   ],
-  "r2_buckets": [
-    {
-      "binding": "FILES",
-      "bucket_name": "flower",
-      "remote": true,
-    }
+
+  /**
+	 * Durable Objects
+	 * The $DurableObject class is exported by Nitro's cloudflare_durable preset.
+	 * https://developers.cloudflare.com/durable-objects/
+	 */
+  "durable_objects": {
+    "bindings": [
+      { "name": "$DurableObject", "class_name": "$DurableObject" }
+    ]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["$DurableObject"] }
   ],
 
   /**

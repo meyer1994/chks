@@ -13,20 +13,11 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  runtimeConfig: {
-    files: {
-      bucket: '',
-      endpoint: '',
-      accessKeyId: '',
-      secretAccessKey: '',
-      region: 'auto',
-    },
-  },
-
   compatibilityDate: '2026-09-20',
 
   nitro: {
-    preset: 'cloudflare_module',
+    // exports the $DurableObject class from the worker entry
+    preset: 'cloudflare_durable',
 
     cloudflare: {
       deployConfig: true,
@@ -39,7 +30,6 @@ export default defineNuxtConfig({
       include: [
         '@trpc/client',
         '@trpc/client/links/loggerLink',
-        'better-auth/vue',
         'zod',
       ],
     },
